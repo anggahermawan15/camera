@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sensor Gestur & Efek Menghilang</title>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body {
+      background-color: #0d0d0d;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      position: relative;
+      width: 92vw;
+      max-width: 440px;
+      aspect-ratio: 3/4;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+      background: #000;
+    }
+    video, #bg_canvas { display: none; }
+    canvas#output_canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 10;
+    }
+    .status-card {
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      text-align: center;
+      width: 92vw;
+      max-width: 440px;
+    }
+    #gesture-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 4px; }
+    #gesture-desc { font-size: 0.85rem; color: #bbb; margin-bottom: 12px; }
+    button {
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:active { opacity: 0.7; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="badge" id="mode-badge">MEREKAM LATAR...</div>
+    <video id="input_video" playsinline></video>
+    <!-- Canvas tersembunyi untuk menyimpan foto latar kosong -->
+    <canvas id="bg_canvas"></canvas>
+    <!-- Canvas utama yang tampil di layar -->
+    <canvas id="output_canvas"></canvas>
+  </div>
+
+  <div class="status-card">
+    <div id="gesture-title">Menyiapkan Sensor...</div>
+    <div id="gesture-desc">Kosongkan kamera 2 detik agar latar terekam</div>
+    <button id="btn-recapture">Rekam Ulang Latar Kosong</button>
+  </div>
+
+  <script>
+    const videoElement = document.getElementById('input_video');
+    const bgCanvas = document.getElementById('bg_canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const canvasElement = document.getElementById('output_canvas');
+    const canvasCtx = canvasElement.getContext('2d');
+
+    const titleEl = document.getElementById('gesture-title');
+    const descEl = document.getElementById('gesture-desc');
+    const badgeEl = document.getElementById('mode-badge');
+    const btnRecapture = document.getElementById('btn-recapture');
+
+    let bgCaptured = false;
+    let frameCounter = 0;
+    let isInvisible = false;
+    let isShadowMode = false;
+    let fadeAlpha = 1.0; // 1.0 = terlihat penuh, 0.0 = menghilang total
+
+    // Tombol untuk merekam ulang latar belakang kosong kapan saja
+    btnRecapture.addEventListener('click', () => {
+      bgCaptured = false;
+      frameCounter = 0;
+      isInvisible = false;
+      badgeEl.textContent = 'MEREKAM LATAR...';
+      titleEl.textContent = 'Menjauh dari Kamera...';
+      descEl.textContent = 'Mengambil ulang gambar latar kosong';
+    });
+
+    function countFingers(landmarks) {
+      let count = 0;
+      const fingerTips = [8, 12, 16, 20];
+      const fingerPips = [6, 10, 14, 18];
+
+      for (let i = 0; i < fingerTips.length; i++) {
+        if (landmarks[fingerTips[i]].y < landmarks[fingerPips[i]].y) {
+          count++;
+        }
+      }
+      if (Math.abs(landmarks[4].x - landmarks[2].x) > 0.06) {
+        count++;
+      }
+      return count;
+    }
+
+    function updateGestureState(fingerCount) {
+      if (fingerCount === 2) {
+        // Kode 2 Jari: Aktifkan efek menghilang
+        isInvisible = true;
+        isShadowMode = false;
+        badgeEl.textContent = 'MODE MENGHILANG AKTIF';
+        titleEl.textContent = '✌️ Kode 2 Jari: Menghilang';
+        descEl.textContent = 'Buka 5 jari untuk muncul kembali';
+      } else if (fingerCount >= 4) {
+        // Kode 5 Jari: Muncul kembali
+        isInvisible = false;
+        isShadowMode = false;
+        badgeEl.textContent = 'MODE NORMAL';
+        titleEl.textContent = '🖐️ Kode 5 Jari: Terlihat';
+        descEl.textContent = 'Gunakan 2 jari untuk menghilang';
+      } else if (fingerCount === 0) {
+        // Kode Kepal Tangan: Mode Siluet Gelap B&W
+        isInvisible = false;
+        isShadowMode = true;
+        badgeEl.textContent = 'MODE SILUET';
+        titleEl.textContent = '✊ Kode Kepal: Siluet Gelap';
+        descEl.textContent = 'Buka 5 jari untuk kembali normal';
+      }
+    }
+
+    function onResults(results) {
+      const w = videoElement.videoWidth;
+      const h = videoElement.videoHeight;
+      if (!w || !h) return;
+
+      canvasElement.width = w;
+      canvasElement.height = h;
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+
+      // Rekam background kosong otomatis setelah 35 frame pertama (~1.5 detik)
+      if (!bgCaptured) {
+        frameCounter++;
+        canvasCtx.drawImage(results.image, 0, 0, w, h);
+        if (frameCounter >= 35) {
+          bgCtx.drawImage(results.image, 0, 0, w, h);
+          bgCaptured = true;
+          badgeEl.textContent = 'LATAR TERSIMPAN';
+          titleEl.textContent = 'Siap! Arahkan Tangan';
+          descEl.textContent = '✌️ 2 Jari = Menghilang | 🖐️ 5 Jari = Muncul';
+        }
+        return;
+      }
+
+      // Cek deteksi tangan
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const landmarks = results.multiHandLandmarks[0];
+        const fingers = countFingers(landmarks);
+        updateGestureState(fingers);
+      }
+
+      // Animasi transisi halus (fade out / fade in)
+      if (isInvisible) {
+        fadeAlpha = Math.max(0.0, fadeAlpha - 0.08); // Menghilang perlahan
+      } else {
+        fadeAlpha = Math.min(1.0, fadeAlpha + 0.08); // Muncul perlahan
+      }
+
+      canvasCtx.save();
+      canvasCtx.clearRect(0, 0, w, h);
+
+      // 1. Gambar latar belakang kosong sebagai lapisan dasar
+      canvasCtx.globalAlpha = 1.0;
+      canvasCtx.drawImage(bgCanvas, 0, 0, w, h);
+
+      // 2. Gambar video live (tubuhmu) di atasnya dengan transparansi sesuai fadeAlpha
+      if (fadeAlpha > 0) {
+        canvasCtx.globalAlpha = fadeAlpha;
+        if (isShadowMode) {
+          canvasCtx.filter = 'grayscale(100%) contrast(180%) brightness(60%)';
+        } else {
+          canvasCtx.filter = 'none';
+        }
+        canvasCtx.drawImage(results.image, 0, 0, w, h);
+        canvasCtx.filter = 'none';
+      }
+
+      // 3. Tetap tampilkan garis sensor jari tipis agar kamu tahu tanganmu masih terdeteksi
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        canvasCtx.globalAlpha = isInvisible ? 0.35 : 0.85;
+        for (const landmarks of results.multiHandLandmarks) {
+          drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: '#ffffff', lineWidth: 2 });
+          drawLandmarks(canvasCtx, landmarks, { color: '#00ffcc', lineWidth: 1, radius: 3 });
+        }
+      }
+
+      canvasCtx.restore();
+    }
+
+    const hands = new Hands({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 0, // Dioptimalkan agar ringan di HP
+      minDetectionConfidence: 0.6,
+      minTrackingConfidence: 0.6
+    });
+    hands.onResults(onResults);
+
+    const camera = new Camera(videoElement, {
+      onFrame: async () => { await hands.send({ image: videoElement }); },
+      width: 480,
+      height: 640,
+      facingMode: 'user'
+    });
+    camera.start();
+  </script>
+</body>
+</html>
