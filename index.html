@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD: Gestur Jari untuk Menghilangkan Orang (Vanish Gesture)</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1d1d1f; --muted:#5f6368; --line:#e0e3e7; --accent:#3b5bdb; --tint:#f4f6fb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181d; --fg:#eceef2; --muted:#a0a6b1; --line:#2c303a; --accent:#8ea2ff; --tint:#1e222b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 4px; }
+  .meta { color: var(--muted); font-size: .9rem; margin-bottom: 32px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1rem; margin: 22px 0 6px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin-bottom: 4px; }
+  .table-wrap { overflow-x: auto; margin: 8px 0 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--tint); font-weight: 600; }
+  .callout { background: var(--tint); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 6px; margin: 0 0 16px; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li::before { content: "☐"; margin-right: 8px; color: var(--accent); }
+  @media print { main { padding: 0; } h2 { break-after: avoid; } table { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>PRD: Gestur Jari untuk Menghilangkan Orang (Vanish Gesture)</h1>
+  <div class="meta">29 November 2026 · Draf awal untuk direvisi</div>
+
+  <h2>Ringkasan &amp; Latar Belakang</h2>
+  <p>Fitur "Vanish Gesture" (nama kerja) membuat pengguna bisa menghilangkan dirinya dari kamera hanya dengan gestur jari telunjuk, sehingga yang tersisa di layar hanyalah background tempat kamera dinyalakan.</p>
+  <p>Saat ini efek serupa biasanya dipicu lewat tombol atau sentuhan layar, yang mengganggu saat pengguna sedang berpose atau merekam. Gestur tangan membuat pemicunya terasa natural dan hands-free.</p>
+  <div class="callout"><strong>Yang hilang hanya orangnya.</strong> Background tidak boleh ikut hilang atau berubah; area bekas orang diisi dengan background yang sebenarnya.</div>
+  <h3>Asumsi awal (mohon dikoreksi)</h3>
+  <ul>
+    <li>Platform: aplikasi kamera/video mobile (iOS dan Android).</li>
+    <li>Pemrosesan real-time di perangkat, dengan kamera depan dan belakang.</li>
+    <li>Efek berlaku pada orang; objek bergerak lain masuk tahap berikutnya.</li>
+    <li>Output berupa video atau foto yang bisa disimpan dan dibagikan.</li>
+  </ul>
+
+  <h2>Tujuan, Non-Tujuan, dan Metrik</h2>
+  <p>Tujuan utama: pengguna memicu efek hilang dalam satu gestur jari, dan hasilnya terlihat natural di layar.</p>
+  <h3>Tujuan</h3>
+  <ul>
+    <li>Gestur dikenali akurat tanpa menyentuh layar.</li>
+    <li>Orang hilang dengan bersih, background terisi mulus.</li>
+    <li>Efek berjalan lancar saat merekam, bukan hanya saat preview.</li>
+  </ul>
+  <h3>Non-tujuan (versi 1)</h3>
+  <ul>
+    <li>Menghilangkan banyak orang secara selektif.</li>
+    <li>Mengedit video yang sudah direkam di galeri.</li>
+    <li>Gestur kustom buatan pengguna.</li>
+  </ul>
+  <h3>Metrik keberhasilan (target usulan, perlu divalidasi tim)</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Metrik</th><th>Target usulan</th></tr>
+    <tr><td>Akurasi pengenalan gestur</td><td>≥ 95% pada pencahayaan normal</td></tr>
+    <tr><td>Salah picu (false positive)</td><td>≤ 2% per sesi</td></tr>
+    <tr><td>Waktu dari gestur ke efek penuh</td><td>≤ 1 detik</td></tr>
+    <tr><td>Frame rate saat efek aktif</td><td>≥ 24 FPS</td></tr>
+    <tr><td>Pengguna yang mengulang fitur dalam 7 hari</td><td>≥ 30%</td></tr>
+  </table></div>
+
+  <h2>Target Pengguna &amp; User Stories</h2>
+  <p>Pengguna utama adalah kreator konten pendek dan pengguna umum yang suka efek visual kreatif saat merekam sendirian.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Persona</th><th>Kebutuhan</th></tr>
+    <tr><td>Kreator konten</td><td>Transisi "menghilang" cepat tanpa editing lanjutan</td></tr>
+    <tr><td>Pengguna umum</td><td>Foto atau video lucu tanpa harus belajar aplikasi edit</td></tr>
+    <tr><td>Fotografer pemandangan</td><td>Foto background bersih tanpa orang</td></tr>
+  </table></div>
+  <h3>User stories</h3>
+  <ol>
+    <li>Sebagai kreator, saya ingin menghilang dengan satu gestur jari agar bisa membuat transisi tanpa menyentuh layar.</li>
+    <li>Sebagai pengguna, saya ingin muncul kembali dengan gestur lain agar efeknya bisa dipakai bolak-balik dalam satu video.</li>
+    <li>Sebagai pengguna, saya ingin tahu kapan gestur terdeteksi agar tidak bingung efek sudah aktif atau belum.</li>
+    <li>Sebagai pengguna, saya ingin background tampak utuh agar hasil tidak terlihat seperti ada lubang atau bayangan.</li>
+  </ol>
+
+  <h2>Spesifikasi Gestur</h2>
+  <p>Gestur dibuat sederhana, mudah diingat, dan sulit terpicu tidak sengaja. Pola di bawah ini adalah usulan awal untuk diuji ke pengguna.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Gestur</th><th>Pola jari</th><th>Aksi</th></tr>
+    <tr><td>Hilang</td><td>Satu jari telunjuk lurus menghadap ke atas, jari lain menggenggam, tahan 1 detik</td><td>Mulai efek: orang memudar hingga hanya background</td></tr>
+    <tr><td>Muncul</td><td>Telapak terbuka (5 jari), tahan 1 detik</td><td>Orang kembali terlihat</td></tr>
+    <tr><td>Batal</td><td>Kepalan tangan</td><td>Hentikan proses dan kembali ke kamera normal</td></tr>
+  </table></div>
+  <h3>Aturan pemicu</h3>
+  <ul>
+    <li>Gestur harus stabil selama 1 detik agar dianggap sengaja.</li>
+    <li>Satu tangan harus terlihat jelas (minimal 70% tangan dalam frame) dengan telunjuk menghadap ke atas, bukan menunjuk ke samping atau ke kamera.</li>
+    <li>Setelah trigger, ada jeda 1,5 detik sebelum gestur berikutnya diterima.</li>
+  </ul>
+  <h3>Feedback ke pengguna</h3>
+  <ul>
+    <li>Indikator lingkaran progres di dekat tangan saat gestur ditahan.</li>
+    <li>Getar ringan dan suara pendek saat efek aktif.</li>
+    <li>Efek memudar halus selama sekitar 0,5 detik, bukan hilang mendadak.</li>
+  </ul>
+
+  <h2>Kebutuhan Fungsional &amp; Alur Pengguna</h2>
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>Kebutuhan</th><th>Prioritas</th></tr>
+    <tr><td>F1</td><td>Deteksi tangan dan pengenalan 3 gestur (Hilang, Muncul, Batal) secara real-time</td><td>P0</td></tr>
+    <tr><td>F2</td><td>Segmentasi orang dari background pada setiap frame</td><td>P0</td></tr>
+    <tr><td>F3</td><td>Pengisian background di area orang yang dihilangkan</td><td>P0</td></tr>
+    <tr><td>F4</td><td>Indikator progres gestur dan umpan balik haptic/suara</td><td>P0</td></tr>
+    <tr><td>F5</td><td>Efek aktif saat merekam video dan mengambil foto</td><td>P0</td></tr>
+    <tr><td>F6</td><td>Opsi mengunci background (diambil saat pengguna keluar frame)</td><td>P1</td></tr>
+    <tr><td>F7</td><td>Pilihan gaya transisi: fade, partikel, atau instan</td><td>P1</td></tr>
+    <tr><td>F8</td><td>Pengaturan sensitivitas dan on/off gestur</td><td>P2</td></tr>
+  </table></div>
+  <h3>Alur pengguna</h3>
+  <ol>
+    <li>Pengguna membuka kamera dan memilih mode "Vanish".</li>
+    <li>Aplikasi menampilkan panduan singkat gestur saat pertama kali dipakai.</li>
+    <li>Pengguna menaruh kamera stabil, lalu membuat gestur "Hilang" dan menahannya 1 detik.</li>
+    <li>Lingkaran progres penuh, orang memudar, layar hanya menampilkan background.</li>
+    <li>Pengguna merekam atau memotret, lalu membuat gestur "Muncul" bila ingin kembali terlihat.</li>
+    <li>Hasil disimpan dan bisa dibagikan.</li>
+  </ol>
+
+  <h2>Kebutuhan Non-Fungsional</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Aspek</th><th>Kebutuhan (usulan)</th></tr>
+    <tr><td>Latensi</td><td>Gestur ke awal efek ≤ 1 detik; latensi per frame ≤ 50 ms</td></tr>
+    <tr><td>Performa</td><td>≥ 24 FPS pada perangkat menengah; suhu dan baterai tidak naik drastis</td></tr>
+    <tr><td>Perangkat</td><td>Minimal iOS dan Android dengan kamera 1080p; spesifikasi minimum perlu ditetapkan tim</td></tr>
+    <tr><td>Pencahayaan</td><td>Tetap berfungsi di cahaya redup; di bawah batas, tampilkan peringatan</td></tr>
+    <tr><td>Privasi</td><td>Seluruh pemrosesan di perangkat; frame kamera tidak diunggah ke server</td></tr>
+    <tr><td>Izin</td><td>Hanya meminta izin kamera dan mikrofon (untuk video)</td></tr>
+    <tr><td>Aksesibilitas</td><td>Alternatif tombol di layar untuk pengguna yang tidak bisa memakai gestur</td></tr>
+  </table></div>
+
+  <h2>Pendekatan Teknis</h2>
+  <p>Efek dibangun sebagai pipeline per frame di perangkat. Pilihan library di bawah adalah opsi awal, bukan keputusan final.</p>
+  <ol>
+    <li><strong>Deteksi tangan dan klasifikasi gestur:</strong> model hand landmark (misalnya MediaPipe Hands) membaca titik sendi jari, lalu aturan atau classifier kecil menentukan telunjuk tunggal, telapak terbuka, atau kepalan.</li>
+    <li><strong>Validasi waktu:</strong> gestur harus stabil selama 1 detik sebelum memicu efek (lihat aturan pemicu).</li>
+    <li><strong>Segmentasi orang:</strong> model person segmentation menghasilkan mask orang di setiap frame.</li>
+    <li><strong>Background plate:</strong> background dibangun dari frame sebelum orang dihilangkan, atau dari frame saat pengguna keluar dari area pandang.</li>
+    <li><strong>Komposisi:</strong> area mask diganti dengan background plate, tepi dihaluskan, lalu pencahayaan disesuaikan agar tidak terlihat tempelan.</li>
+    <li><strong>Render dan rekam:</strong> hasil ditampilkan di preview dan diteruskan ke encoder video atau foto.</li>
+  </ol>
+  <h3>Keterbatasan yang perlu diuji</h3>
+  <ul>
+    <li>Kamera harus relatif diam agar background plate cocok; kamera yang bergerak butuh pelacakan tambahan (lebih berat).</li>
+    <li>Pada gerakan cepat atau cahaya berubah, tepi mask bisa bergetar. Telunjuk tunggal mirip gerakan menunjuk biasa, jadi risiko salah picu lebih tinggi; perlu diuji dengan berbagai orientasi tangan.</li>
+  </ul>
+
+  <h2>Risiko, Rilis, dan Pertanyaan Terbuka</h2>
+  <h3>Risiko dan edge case</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Risiko</th><th>Mitigasi</th></tr>
+    <tr><td>Gestur terpicu tidak sengaja (misalnya saat menunjuk sesuatu atau melambai)</td><td>Tahan 1 detik, jeda 1,5 detik, dan ambang keyakinan model</td></tr>
+    <tr><td>Background terlihat bolong atau berbayang</td><td>Background plate dari beberapa frame dan penghalusan tepi</td></tr>
+    <tr><td>Lebih dari satu orang di frame</td><td>Versi 1: hilangkan semua orang, atau hanya pemilik tangan yang dikenali</td></tr>
+    <tr><td>Perangkat lama terasa berat</td><td>Turunkan resolusi pemrosesan dan matikan fitur otomatis di perangkat lemah</td></tr>
+    <tr><td>Penyalahgunaan (misalnya menghilangkan orang lain tanpa sepengetahuan)</td><td>Tinjau kebijakan penggunaan dan pertimbangkan penanda pada hasil</td></tr>
+  </table></div>
+  <h3>Rencana rilis (usulan)</h3>
+  <ol>
+    <li>Prototipe internal: satu gestur, satu orang, kamera diam.</li>
+    <li>Beta tertutup: tiga gestur, uji akurasi dan performa di beragam perangkat.</li>
+    <li>Rilis bertahap: aktif untuk sebagian pengguna, pantau metrik di bagian Tujuan.</li>
+  </ol>
+  <h3>Pertanyaan terbuka</h3>
+  <ul class="check">
+    <li>Platform pasti: aplikasi mobile native, web, atau keduanya?</li>
+    <li>Apakah efek juga perlu untuk video yang sudah direkam?</li>
+    <li>Objek yang dihilangkan hanya orang, atau juga benda lain?</li>
+    <li>Apakah pola gestur di atas sudah sesuai, atau ada pola yang Anda inginkan?</li>
+  </ul>
+</main>
+</body>
+</html>
